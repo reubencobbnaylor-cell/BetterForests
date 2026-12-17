@@ -1,0 +1,63 @@
+package com.wildwood.world;
+
+import com.wildwood.block.LeafLitterBlock;
+import com.wildwood.block.WildPlantBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+final class FeatureUtil {
+    private static final Map<String, Block> BLOCKS = new ConcurrentHashMap<>();
+
+    private FeatureUtil() {}
+
+    static Block block(String id) {
+        return BLOCKS.computeIfAbsent(id, k -> {
+            Block b = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(k));
+            return b == null ? Blocks.AIR : b;
+        });
+    }
+
+    /** Things a log or leaf may overwrite: air, plants, leaves, snow, our own ground cover. */
+    static boolean airLike(BlockState s) {
+        return s.isAir()
+                || s.is(BlockTags.REPLACEABLE_BY_TREES)
+                || s.is(Blocks.SNOW)
+                || s.getBlock() instanceof LeafLitterBlock
+                || s.getBlock() instanceof WildPlantBlock;
+    }
+
+    static boolean groundLike(BlockState s) {
+        return s.getFluidState().isEmpty()
+                && (s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL)
+                || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.CLAY));
+    }
+
+    /** Terrain surface from the noise stage: y of the first free block above the ground. */
+    static int surface(WorldGenLevel level, int x, int z) {
+        return level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+    }
+
+    /** Places a ground-cover block on dirt-like ground if the spot is free and the block can survive there. */
+    static boolean placeCover(WorldGenLevel level, int x, int z, BlockState state) {
+        int h = surface(level, x, z);
+        BlockPos pos = new BlockPos(x, h, z);
+        if (!level.getBlockState(pos.below()).is(BlockTags.DIRT)) return false;
+        BlockState here = level.getBlockState(pos);
+        if (!(here.isAir() || here.is(Blocks.GRASS) || here.is(Blocks.FERN))) return false;
+        if (!here.getFluidState().isEmpty()) return false;
+        if (!level.getFluidState(pos.below()).isEmpty()) return false;
+        if (!state.canSurvive(level, pos)) return false;
+        level.setBlock(pos, state, 2);
+        return true;
+    }
+}
