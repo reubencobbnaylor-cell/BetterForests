@@ -3,9 +3,11 @@ package com.wildwood.world;
 import com.wildwood.block.LeafLitterBlock;
 import com.wildwood.block.WildPlantBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,6 +21,11 @@ final class FeatureUtil {
     private static final Map<String, Block> BLOCKS = new ConcurrentHashMap<>();
 
     private FeatureUtil() {}
+
+    /** Wildwood only changes vanilla biomes; biomes added by other mods are left untouched. */
+    static boolean vanilla(Holder<Biome> biome) {
+        return biome.unwrapKey().map(k -> "minecraft".equals(k.location().getNamespace())).orElse(false);
+    }
 
     static Block block(String id) {
         return BLOCKS.computeIfAbsent(id, k -> {

@@ -14,6 +14,7 @@ final class BiomeProfiles {
 
     /** Returns the profile for a biome, or null if this biome gets no trees / cover. */
     static Profiles.P of(Holder<Biome> b) {
+        if (!FeatureUtil.vanilla(b)) return null;
         if (b.is(Biomes.DARK_FOREST)) return get("dark_forest");
         if (b.is(Biomes.BIRCH_FOREST) || b.is(Biomes.OLD_GROWTH_BIRCH_FOREST)) return get("birch");
         if (b.is(Biomes.FLOWER_FOREST)) return get("flower_forest");

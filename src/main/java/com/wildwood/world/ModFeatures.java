@@ -22,6 +22,9 @@ public final class ModFeatures {
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> CLIFF_CAVE =
             FEATURES.register("cliff_cave", () -> new CliffCaveFeature(NoneFeatureConfiguration.CODEC));
 
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> DESIRE_PATH =
+            FEATURES.register("desire_path", () -> new DesirePathFeature(NoneFeatureConfiguration.CODEC));
+
     public static final RegistryObject<Codec<ClearVanillaModifier>> CLEAR_VANILLA =
             MODIFIERS.register("clear_vanilla", () -> ClearVanillaModifier.CODEC);
 

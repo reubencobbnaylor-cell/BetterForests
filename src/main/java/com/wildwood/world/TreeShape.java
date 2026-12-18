@@ -15,7 +15,7 @@ import java.util.function.DoubleSupplier;
  */
 final class TreeShape {
     static final int LIMIT = 13;
-    static final int AX_Y = 0, AX_X = 1, AX_Z = 2;
+    static final int AX_Y = 0, AX_X = 1, AX_Z = 2, AX_BRANCH = 3;
 
     final SpeciesDef sp;
     final int height;
@@ -137,14 +137,22 @@ final class TreeShape {
         for (int i = 0; i < sp.stubs; i++) {
             int y = rndInt(2, Math.max(3, (int) (height * maxFrac)));
             double a = rnd() * Math.PI * 2;
-            branch(tcx(y), y + 0.4, tcz(y), a, rnd(1.4, 2.6), 0.15, 0.0);
+            branch(tcx(y), y + 0.4, tcz(y), a, rnd(1.6, 2.8), 0.55, 0.0);
         }
     }
 
     // ------------------------------------------------------------------ branches & leaves
 
-    /** Draws a branch of logs; returns the tip {x, y, z}. */
+    /** Branch whose first ~third is real log, the rest thin branch blocks. */
     private double[] branch(double sx, double sy, double sz, double ang, double len, double rise, double curve) {
+        return branch(sx, sy, sz, ang, len, rise, curve, Math.min(1.9, len * 0.35));
+    }
+
+    /**
+     * Draws a branch; returns the tip {x, y, z}. Cells closer than {@code baseT} blocks to the start are logs,
+     * further out they are thin branch blocks (code AX_BRANCH).
+     */
+    private double[] branch(double sx, double sy, double sz, double ang, double len, double rise, double curve, double baseT) {
         int n = (int) Math.ceil(len * 2.5) + 1;
         int px = Integer.MIN_VALUE, py = 0, pz = 0;
         double x = sx, y = sy, z = sz;
@@ -156,7 +164,12 @@ final class TreeShape {
             int ix = floor(x), iy = floor(y), iz = floor(z);
             if (ix != px || iy != py || iz != pz) {
                 double slope = rise + 2 * curve * t;
-                int axis = slope > 0.9 ? AX_Y : (Math.abs(Math.cos(ang)) >= Math.abs(Math.sin(ang)) ? AX_X : AX_Z);
+                int axis;
+                if (t >= baseT) {
+                    axis = AX_BRANCH;
+                } else {
+                    axis = slope > 0.9 ? AX_Y : (Math.abs(Math.cos(ang)) >= Math.abs(Math.sin(ang)) ? AX_X : AX_Z);
+                }
                 addLog(ix, iy, iz, axis);
                 px = ix; py = iy; pz = iz;
             }
@@ -173,12 +186,20 @@ final class TreeShape {
                 for (int z = z0; z <= z1; z++) {
                     double dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry, dz = (z + 0.5 - cz) / rz;
                     double d = dx * dx + dy * dy + dz * dz;
-                    if (d < 0.68 || (d < 1.0 && rnd() < (1.0 - d) * 2.6)) {
+                    if (d < 1.0 && rnd() < Math.max(0.0, 0.92 - 0.82 * d)) {
                         addLeaf(x, y, z);
                     }
                 }
             }
         }
+    }
+
+    /** Flat, fairly full canopy pad (two layers) for umbrella-shaped trees. */
+    private void pad(double cx, double cy, double cz, double r) {
+        int y = floor(cy);
+        leafDisc(cx, cz, r, y);
+        leafDisc(cx, cz, r - 1.0, y - 1);
+        leafDisc(cx, cz, r - 1.8, y + 1);
     }
 
     private void leafDisc(double cx, double cz, double r, int y) {
@@ -188,7 +209,7 @@ final class TreeShape {
             for (int z = z0; z <= z1; z++) {
                 double dx = x + 0.5 - cx, dz = z + 0.5 - cz;
                 double d = Math.sqrt(dx * dx + dz * dz);
-                if (d <= r + 0.15 - (d > r * 0.6 ? rnd() * 0.8 : 0.0)) addLeaf(x, y, z);
+                if (d <= r + 0.15 - (d > r * 0.6 ? rnd() * 0.8 : 0.0) && rnd() > 0.06) addLeaf(x, y, z);
             }
         }
     }
@@ -210,6 +231,23 @@ final class TreeShape {
             case SNAG -> crownSnag();
         }
         roots();
+        lightShafts();
+    }
+
+    /** Opens a few vertical gaps through the foliage so light reaches the ground. */
+    private void lightShafts() {
+        if (leaves.size() < 40) return;
+        java.util.List<Long> list = new java.util.ArrayList<>(leaves);
+        int n = 2 + (leaves.size() > 250 ? 1 : 0) + (leaves.size() > 600 ? 2 : 0);
+        for (int i = 0; i < n; i++) {
+            long k = list.get((int) (rnd() * list.size()));
+            int cx = ux(k), cz = uz(k);
+            boolean wide = rnd() < 0.4;
+            for (long l : list) {
+                int dx = ux(l) - cx, dz = uz(l) - cz;
+                if (dx * dx + dz * dz <= (wide ? 2 : 1)) leaves.remove(l);
+            }
+        }
     }
 
     private void crownOak() {
@@ -225,8 +263,8 @@ final class TreeShape {
             double y0 = bStart + (H - 1 - bStart) * Math.pow(f, 0.9) * 0.88;
             double ang = a0 + i * 2.39996 + rnd(-0.25, 0.25);
             double len = clamp((0.22 + 0.22 * rnd()) * H * sp.crown * (1.0 - 0.35 * f), 3.0, sp.maxReach - tipR * 0.4);
-            double rise = 0.25 + 0.3 * rnd() + 0.25 * f;
-            double[] tip = branch(tcx(y0), y0, tcz(y0), ang, len, rise, 0.02 + 0.03 * rnd());
+            double rise = 0.45 + 0.45 * rnd() + 0.2 * f;
+            double[] tip = branch(tcx(y0), y0, tcz(y0), ang, len, rise, 0.025 + 0.035 * rnd());
             double r = tipR * rnd(0.8, 1.2) * (1.0 - 0.2 * f);
             blob(tip[0], tip[1] + 0.3, tip[2], r, r * 0.78, r);
             blob(tcx(y0) + Math.cos(ang) * len * 0.55, y0 + rise * len * 0.55 + 0.4, tcz(y0) + Math.sin(ang) * len * 0.55,
@@ -257,7 +295,7 @@ final class TreeShape {
             double y = bStart + (H - 1 - bStart) * f;
             double ang = a0 + i * 2.39996 + rnd(-0.3, 0.3);
             double len = clamp((1.6 + rnd() * 2.0) * (1.0 - 0.5 * f), 1.2, sp.maxReach);
-            double[] tip = branch(tcx(y), y, tcz(y), ang, len, 0.45, 0.0);
+            double[] tip = branch(tcx(y), y, tcz(y), ang, len, 0.7, 0.0);
             double rx = rnd(1.7, 2.3);
             blob(tip[0], tip[1] + 0.4, tip[2], rx, rx * 1.2, rx);
         }
@@ -329,7 +367,7 @@ final class TreeShape {
             double y0 = bStart + (H - 1 - bStart) * f * 0.9;
             double ang = a0 + i * 2.39996 + rnd(-0.2, 0.2);
             double len = rnd(3.5, 6.5);
-            double[] tip = branch(tcx(y0), y0, tcz(y0), ang, len, 0.2 + 0.25 * rnd(), 0.01);
+            double[] tip = branch(tcx(y0), y0, tcz(y0), ang, len, 0.3 + 0.3 * rnd(), 0.01, len * 0.6);
             double rx = rnd(4.0, 5.0);
             blob(tip[0], tip[1] + 0.5, tip[2], rx, rnd(2.0, 2.8), rx);
             blob(tcx(y0) + Math.cos(ang) * len * 0.5, y0 + 1.0, tcz(y0) + Math.sin(ang) * len * 0.5, 3.0, 1.8, 3.0);
@@ -362,12 +400,12 @@ final class TreeShape {
         trunk(h1);
         double ang = Math.floor(rnd() * 8) * Math.PI / 4 + rnd(-0.15, 0.15);
         double sx = tcx(h1), sz = tcz(h1);
-        double[] tip = branch(sx, h1 + 0.2, sz, ang, (H - h1) * 0.95, 1.0, 0.0);
-        blob(tip[0], tip[1] + 0.8, tip[2], 4.6, 1.4, 4.6);
-        blob(tip[0], tip[1] + 2.0, tip[2], 2.8, 1.0, 2.8);
+        double[] tip = branch(sx, h1 + 0.2, sz, ang, (H - h1) * 0.95, 1.0, 0.0, 1.0E9);
+        pad(tip[0], tip[1] + 1.0, tip[2], 4.8);
+        pad(tip[0], tip[1] + 2.0, tip[2], 3.0);
         double a2 = ang + Math.PI + rnd(-0.6, 0.6);
-        double[] t2 = branch(sx, h1 - 0.8, sz, a2, (H - h1) * 0.6, 0.9, 0.0);
-        blob(t2[0], t2[1] + 0.8, t2[2], 3.4, 1.2, 3.4);
+        double[] t2 = branch(sx, h1 - 0.8, sz, a2, (H - h1) * 0.6, 0.9, 0.0, 1.0E9);
+        pad(t2[0], t2[1] + 1.0, t2[2], 3.6);
     }
 
     private void crownBaobab() {
@@ -378,10 +416,11 @@ final class TreeShape {
         for (int i = 0; i < nb; i++) {
             double y0 = H * rnd(0.78, 0.95);
             double ang = a0 + i * (Math.PI * 2 / nb) + rnd(-0.25, 0.25);
-            double[] tip = branch(tcx(y0), y0, tcz(y0), ang, rnd(4.0, 6.5), 0.5, 0.0);
-            blob(tip[0], tip[1] + 0.6, tip[2], 3.4, 1.5, 3.4);
+            double[] tip = branch(tcx(y0), y0, tcz(y0), ang, rnd(4.0, 6.5), 0.55, 0.0, 3.5);
+            pad(tip[0], tip[1] + 1.0, tip[2], 3.6);
         }
-        blob(tcx(H), H + 1.2, tcz(H), 5.4, 1.9, 5.4);
+        pad(tcx(H), H + 1.5, tcz(H), 5.6);
+        pad(tcx(H), H + 2.5, tcz(H), 3.6);
     }
 
     private void crownSnag() {

@@ -1,5 +1,7 @@
 package com.wildwood;
 
+import com.wildwood.bird.NestBlock;
+import com.wildwood.block.BranchBlock;
 import com.wildwood.block.LeafLitterBlock;
 import com.wildwood.block.WildPlantBlock;
 import net.minecraft.world.item.BlockItem;
@@ -25,6 +27,25 @@ public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Wildwood.MODID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Wildwood.MODID);
     public static final Map<String, RegistryObject<Block>> ALL = new LinkedHashMap<>();
+
+    /** One thin branch block per wood type (names must match tools/gen_assets.py WOODS). */
+    public static final Map<String, RegistryObject<Block>> BRANCHES = new LinkedHashMap<>();
+
+    static {
+        for (String wood : new String[]{"oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "cherry"}) {
+            String name = "branch_" + wood;
+            RegistryObject<Block> b = BLOCKS.register(name, () -> new BranchBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(0.6F).sound(SoundType.WOOD).noOcclusion()
+                    .pushReaction(PushReaction.DESTROY)));
+            ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
+            BRANCHES.put(wood, b);
+        }
+    }
+
+    public static final RegistryObject<Block> NEST = BLOCKS.register("twig_nest", () -> new NestBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.4F).sound(SoundType.GRASS).noOcclusion()));
+    public static final RegistryObject<Item> NEST_ITEM = ITEMS.register("twig_nest",
+            () -> new BlockItem(NEST.get(), new Item.Properties()));
 
     private static RegistryObject<Block> reg(String name, Supplier<Block> supplier) {
         RegistryObject<Block> block = BLOCKS.register(name, supplier);

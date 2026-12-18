@@ -65,64 +65,64 @@ final class SpeciesDef {
     private static final String CHE = "minecraft:cherry_log", CHEL = "minecraft:cherry_leaves", LCHE = "wildwood:litter_cherry";
 
     static {
-        // ---- oak family
-        new SpeciesDef("oak_young", Shape.OAK, OAK, OAKL, LOAK).h(7, 10).trunk(0.5, 0.35, 0.5, 2.0, 1.0)
-                .roots(3, 3, 1.0).crown(1.0, 0.45, 8).stubs(1).litter(10);
-        new SpeciesDef("oak", Shape.OAK, OAK, OAKL, LOAK).h(11, 16).trunk(0.5, 0.35, 0.7, 2.6, 1.3)
-                .roots(4, 4, 1.4).crown(1.0, 0.42, 9).stubs(2).litter(18);
-        new SpeciesDef("oak_tall", Shape.OAK, OAK, OAKL, LOAK).h(17, 23).trunk(0.55, 0.35, 0.85, 3.0, 1.5)
-                .roots(5, 5, 1.8).crown(1.05, 0.5, 10).stubs(3).litter(26);
-        new SpeciesDef("oak_ancient", Shape.OAK, OAK, OAKL, LOAK).h(22, 30).trunk(0.8, 0.12, 1.1, 3.5, 1.8).thick()
-                .roots(7, 7, 2.4).crown(1.1, 0.5, 11).stubs(4).litter(46);
-        new SpeciesDef("swamp_oak", Shape.OAK, OAK, OAKL, LOAK).h(8, 13).trunk(0.5, 0.3, 1.0, 3.0, 2.2)
-                .roots(6, 5, 1.8).crown(1.0, 0.35, 9).vines(0.35).stubs(2).litter(10);
-        new SpeciesDef("cherry", Shape.OAK, CHE, CHEL, LCHE).h(7, 12).trunk(0.6, 0.3, 0.6, 2.5, 2.0)
-                .roots(3, 4, 1.0).crown(1.15, 0.4, 9).stubs(2).litter(16);
-        new SpeciesDef("cherry_tall", Shape.OAK, CHE, CHEL, LCHE).h(12, 17).trunk(0.65, 0.3, 0.75, 3.0, 2.2)
-                .roots(4, 5, 1.4).crown(1.1, 0.45, 10).stubs(3).litter(22);
+        // ---- oak family (small, tidy flares; roots mostly buried)
+        new SpeciesDef("oak_young", Shape.OAK, OAK, OAKL, LOAK).h(7, 10).trunk(0.5, 0.35, 0.25, 1.6, 1.0)
+                .roots(2, 2, 0.8).crown(1.0, 0.45, 8).stubs(1).litter(10);
+        new SpeciesDef("oak", Shape.OAK, OAK, OAKL, LOAK).h(11, 16).trunk(0.5, 0.35, 0.35, 2.0, 1.3)
+                .roots(3, 3, 1.0).crown(1.0, 0.42, 9).stubs(2).litter(18);
+        new SpeciesDef("oak_tall", Shape.OAK, OAK, OAKL, LOAK).h(17, 23).trunk(0.55, 0.35, 0.45, 2.2, 1.5)
+                .roots(3, 3, 1.0).crown(1.05, 0.5, 10).stubs(3).litter(26);
+        new SpeciesDef("oak_ancient", Shape.OAK, OAK, OAKL, LOAK).h(22, 30).trunk(0.8, 0.12, 0.5, 2.5, 1.8).thick()
+                .roots(4, 4, 1.2).crown(1.1, 0.5, 11).stubs(4).litter(46);
+        new SpeciesDef("swamp_oak", Shape.OAK, OAK, OAKL, LOAK).h(8, 13).trunk(0.5, 0.3, 0.5, 2.2, 2.2)
+                .roots(4, 3, 1.0).crown(1.0, 0.35, 9).vines(0.35).stubs(2).litter(10);
+        new SpeciesDef("cherry", Shape.OAK, CHE, CHEL, LCHE).h(7, 12).trunk(0.6, 0.3, 0.3, 2.0, 2.0)
+                .roots(2, 3, 0.8).crown(1.15, 0.4, 9).stubs(2).litter(16);
+        new SpeciesDef("cherry_tall", Shape.OAK, CHE, CHEL, LCHE).h(12, 17).trunk(0.65, 0.3, 0.4, 2.2, 2.2)
+                .roots(3, 3, 1.0).crown(1.1, 0.45, 10).stubs(3).litter(22);
 
         // ---- birch
-        new SpeciesDef("birch", Shape.BIRCH, BIR, BIRL, LBIR).h(10, 15).trunk(0.45, 0.3, 0.35, 2.0, 1.5)
-                .roots(3, 3, 0.9).crown(1.0, 0.42, 4).stubs(2).litter(12);
-        new SpeciesDef("birch_tall", Shape.BIRCH, BIR, BIRL, LBIR).h(16, 23).trunk(0.5, 0.3, 0.5, 2.5, 1.8)
-                .roots(3, 4, 1.0).crown(1.0, 0.45, 4).stubs(3).litter(18);
+        new SpeciesDef("birch", Shape.BIRCH, BIR, BIRL, LBIR).h(10, 15).trunk(0.45, 0.3, 0.2, 1.6, 1.5)
+                .roots(2, 2, 0.7).crown(1.0, 0.42, 4).stubs(2).litter(12);
+        new SpeciesDef("birch_tall", Shape.BIRCH, BIR, BIRL, LBIR).h(16, 23).trunk(0.5, 0.3, 0.3, 2.0, 1.8)
+                .roots(2, 3, 0.8).crown(1.0, 0.45, 4).stubs(3).litter(18);
 
         // ---- spruce / fir / redwood / pine
-        new SpeciesDef("fir", Shape.SPRUCE, SPR, SPRL, LSPR).h(10, 15).trunk(0.5, 0.3, 0.4, 2.0, 0.4)
-                .roots(3, 3, 0.9).cone(2.5, 0.15).stubs(2).podzol().litter(10);
-        new SpeciesDef("spruce", Shape.SPRUCE, SPR, SPRL, LSPR).h(10, 15).trunk(0.5, 0.3, 0.5, 2.0, 0.4)
-                .roots(3, 4, 1.0).cone(3.2, 0.2).stubs(3).podzol().litter(12);
-        new SpeciesDef("spruce_tall", Shape.SPRUCE, SPR, SPRL, LSPR).h(17, 26).trunk(0.6, 0.3, 0.7, 3.0, 0.6)
-                .roots(4, 5, 1.4).cone(4.4, 0.25).stubs(4).podzol().litter(22);
-        new SpeciesDef("redwood", Shape.SPRUCE, SPR, SPRL, LSPR).h(34, 48).trunk(1.5, 0.25, 1.4, 4.0, 0.8)
-                .roots(7, 8, 2.4).cone(5.6, 0.38).stubs(6).podzol().litter(50);
-        new SpeciesDef("pine", Shape.PINE, SPR, SPRL, LSPR).h(18, 28).trunk(0.55, 0.3, 0.7, 3.0, 1.6)
-                .roots(4, 5, 1.4).stubs(5).podzol().litter(16);
+        new SpeciesDef("fir", Shape.SPRUCE, SPR, SPRL, LSPR).h(10, 15).trunk(0.5, 0.3, 0.25, 1.6, 0.4)
+                .roots(2, 2, 0.7).cone(2.5, 0.15).stubs(2).podzol().litter(10);
+        new SpeciesDef("spruce", Shape.SPRUCE, SPR, SPRL, LSPR).h(10, 15).trunk(0.5, 0.3, 0.3, 1.8, 0.4)
+                .roots(2, 3, 0.8).cone(3.2, 0.2).stubs(3).podzol().litter(12);
+        new SpeciesDef("spruce_tall", Shape.SPRUCE, SPR, SPRL, LSPR).h(17, 26).trunk(0.6, 0.3, 0.4, 2.2, 0.6)
+                .roots(3, 3, 1.0).cone(4.4, 0.25).stubs(4).podzol().litter(22);
+        new SpeciesDef("redwood", Shape.SPRUCE, SPR, SPRL, LSPR).h(34, 48).trunk(1.5, 0.25, 0.7, 3.0, 0.8)
+                .roots(5, 5, 1.6).cone(5.6, 0.38).stubs(6).podzol().litter(50);
+        new SpeciesDef("pine", Shape.PINE, SPR, SPRL, LSPR).h(18, 28).trunk(0.55, 0.3, 0.35, 2.2, 1.6)
+                .roots(3, 3, 1.0).stubs(5).podzol().litter(16);
 
         // ---- dark oak
-        new SpeciesDef("dark_oak", Shape.DARK, DRK, DRKL, LDRK).h(11, 17).trunk(0.8, 0.1, 1.0, 3.0, 1.0).thick()
-                .roots(6, 5, 1.8).stubs(2).litter(36);
+        new SpeciesDef("dark_oak", Shape.DARK, DRK, DRKL, LDRK).h(11, 17).trunk(0.8, 0.1, 0.5, 2.5, 1.0).thick()
+                .roots(4, 4, 1.2).stubs(2).litter(36);
 
         // ---- jungle
-        new SpeciesDef("jungle", Shape.JUNGLE, JUN, JUNL, LJUN).h(14, 22).trunk(0.6, 0.25, 0.8, 3.0, 0.8)
-                .roots(5, 5, 2.0).vines(0.15).stubs(1).litter(14);
-        new SpeciesDef("jungle_tall", Shape.JUNGLE, JUN, JUNL, LJUN).h(24, 34).trunk(0.85, 0.1, 1.0, 3.5, 1.0).thick()
-                .roots(6, 7, 2.6).crown(1.1, 0.7, 8).vines(0.12).stubs(2).litter(26);
-        new SpeciesDef("jungle_giant", Shape.JUNGLE, JUN, JUNL, LJUN).h(36, 46).trunk(0.9, 0.1, 1.2, 4.0, 1.0).thick()
-                .roots(7, 9, 3.2).crown(1.25, 0.72, 9).vines(0.12).stubs(3).litter(44);
+        new SpeciesDef("jungle", Shape.JUNGLE, JUN, JUNL, LJUN).h(14, 22).trunk(0.6, 0.25, 0.4, 2.2, 0.8)
+                .roots(4, 4, 1.4).vines(0.15).stubs(1).litter(14);
+        new SpeciesDef("jungle_tall", Shape.JUNGLE, JUN, JUNL, LJUN).h(24, 34).trunk(0.85, 0.1, 0.5, 2.5, 1.0).thick()
+                .roots(5, 5, 1.6).crown(1.1, 0.7, 8).vines(0.12).stubs(2).litter(26);
+        new SpeciesDef("jungle_giant", Shape.JUNGLE, JUN, JUNL, LJUN).h(36, 46).trunk(0.9, 0.1, 0.6, 3.0, 1.0).thick()
+                .roots(5, 6, 1.8).crown(1.25, 0.72, 9).vines(0.12).stubs(3).litter(44);
 
         // ---- savanna
-        new SpeciesDef("acacia", Shape.ACACIA, ACA, ACAL, LACA).h(7, 11).trunk(0.5, 0.2, 0.5, 2.0, 0.8)
-                .roots(3, 4, 1.0).crown(1.0, 0.55, 8).stubs(0).litter(8);
-        new SpeciesDef("baobab", Shape.BAOBAB, ACA, ACAL, LACA).h(11, 15).trunk(2.3, 0.25, 0.8, 2.5, 0.4)
-                .roots(5, 5, 1.5).crown(1.0, 0.8, 9).stubs(0).litter(24);
+        new SpeciesDef("acacia", Shape.ACACIA, ACA, ACAL, LACA).h(7, 11).trunk(0.5, 0.2, 0.25, 1.6, 0.8)
+                .roots(2, 3, 0.8).crown(1.0, 0.55, 8).stubs(0).litter(8);
+        new SpeciesDef("baobab", Shape.BAOBAB, ACA, ACAL, LACA).h(11, 15).trunk(2.3, 0.25, 0.5, 2.0, 0.4)
+                .roots(4, 4, 1.2).crown(1.0, 0.8, 9).stubs(0).litter(24);
 
         // ---- dead trees
-        new SpeciesDef("snag_oak", Shape.SNAG, OAK, null, LOAK).h(6, 12).trunk(0.5, 0.3, 0.6, 2.2, 2.0)
+        new SpeciesDef("snag_oak", Shape.SNAG, OAK, null, LOAK).h(6, 12).trunk(0.5, 0.3, 0.3, 1.8, 2.0)
+                .roots(2, 2, 0.8).litter(4);
+        new SpeciesDef("snag_dark", Shape.SNAG, DRK, null, LDRK).h(7, 13).trunk(0.55, 0.3, 0.35, 2.0, 2.0)
                 .roots(3, 3, 1.0).litter(4);
-        new SpeciesDef("snag_dark", Shape.SNAG, DRK, null, LDRK).h(7, 13).trunk(0.55, 0.3, 0.7, 2.4, 2.0)
-                .roots(4, 4, 1.2).litter(4);
-        new SpeciesDef("snag_spruce", Shape.SNAG, SPR, null, LSPR).h(8, 14).trunk(0.5, 0.3, 0.6, 2.2, 1.0)
-                .roots(3, 3, 1.0).podzol().litter(4);
+        new SpeciesDef("snag_spruce", Shape.SNAG, SPR, null, LSPR).h(8, 14).trunk(0.5, 0.3, 0.3, 1.8, 1.0)
+                .roots(2, 2, 0.8).podzol().litter(4);
     }
 }

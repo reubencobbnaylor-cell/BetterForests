@@ -1,0 +1,8 @@
+{
+  "feature": { "type": "wildwood:desire_path", "config": {} },
+  "placement": [
+    { "type": "minecraft:rarity_filter", "chance": 3 },
+    { "type": "minecraft:in_square" },
+    { "type": "minecraft:biome" }
+  ]
+}

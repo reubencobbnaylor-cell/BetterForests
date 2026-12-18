@@ -6,6 +6,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import com.wildwood.block.BranchBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -68,9 +69,12 @@ final class TreeGen {
 
         Block logBlock = FeatureUtil.block(sp.log);
         Block leafBlock = sp.leaves == null ? null : FeatureUtil.block(sp.leaves);
+        String wood = sp.log.substring(sp.log.indexOf(':') + 1, sp.log.length() - 4);   // minecraft:oak_log -> oak
+        Block branchBlock = FeatureUtil.block("wildwood:branch_" + wood);
 
         // --- logs
         Set<Long> placedLogs = new HashSet<>();
+        java.util.List<BlockPos> branchCells = new java.util.ArrayList<>();
         for (Map.Entry<Long, Integer> e : shape.logs.entrySet()) {
             long k = e.getKey();
             int uy = TreeShape.uy(k);
@@ -79,8 +83,20 @@ final class TreeGen {
             if (ex.is(BlockTags.LOGS)) continue;
             boolean ok = (FeatureUtil.airLike(ex) && ex.getFluidState().isEmpty()) || (uy <= 0 && FeatureUtil.groundLike(ex));
             if (!ok) continue;
-            level.setBlock(m, logBlock.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis(e.getValue())), 2);
+            if (e.getValue() == TreeShape.AX_BRANCH) {
+                level.setBlock(m, branchBlock.defaultBlockState(), 2);
+                branchCells.add(m.immutable());
+            } else {
+                level.setBlock(m, logBlock.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis(e.getValue())), 2);
+            }
             placedLogs.add(k);
+        }
+        // thin branches now know which neighbours (logs / other branches) they connect to
+        for (BlockPos bp : branchCells) {
+            BlockState cur = level.getBlockState(bp);
+            if (cur.getBlock() instanceof BranchBlock bb) {
+                level.setBlock(bp, bb.connectedState(level, bp, cur), 2);
+            }
         }
         if (placedLogs.isEmpty()) return true;
 

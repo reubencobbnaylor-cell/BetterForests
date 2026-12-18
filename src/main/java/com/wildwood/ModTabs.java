@@ -1,5 +1,6 @@
 package com.wildwood;
 
+import com.wildwood.bird.ModBirds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -14,7 +15,12 @@ public final class ModTabs {
     public static final RegistryObject<CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.wildwood"))
             .icon(() -> new ItemStack(ModBlocks.LITTER_AUTUMN.get()))
-            .displayItems((params, output) -> ModBlocks.ALL.values().forEach(b -> output.accept(b.get())))
+            .displayItems((params, output) -> {
+                ModBlocks.ALL.values().forEach(b -> output.accept(b.get()));
+                ModBlocks.BRANCHES.values().forEach(b -> output.accept(b.get()));
+                output.accept(ModBlocks.NEST.get());
+                ModBirds.EGGS.getEntries().forEach(i -> output.accept(i.get()));
+            })
             .build());
 
     private ModTabs() {}

@@ -25,6 +25,7 @@ public final class ClearVanillaModifier implements BiomeModifier {
     public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
         if (phase != Phase.REMOVE) return;
         if (biome.is(BiomeTags.IS_NETHER) || biome.is(BiomeTags.IS_END)) return;
+        if (!biome.unwrapKey().map(k -> "minecraft".equals(k.location().getNamespace())).orElse(false)) return;   // leave other mods' biomes alone
         BiomeGenerationSettingsBuilder gen = builder.getGenerationSettings();
         gen.getFeatures(GenerationStep.Decoration.VEGETAL_DECORATION).removeIf(ClearVanillaModifier::isVanillaTree);
         gen.getCarvers(GenerationStep.Carving.AIR).clear();

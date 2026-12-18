@@ -1,6 +1,6 @@
 {
   "type": "forge:add_features",
   "biomes": "#minecraft:is_overworld",
-  "features": [ "wildwood:trees", "wildwood:ground_cover" ],
+  "features": [ "wildwood:trees", "wildwood:ground_cover", "wildwood:desire_paths" ],
   "step": "vegetal_decoration"
 }

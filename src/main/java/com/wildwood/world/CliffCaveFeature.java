@@ -49,6 +49,7 @@ public class CliffCaveFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = ctx.level();
         RandomSource rand = ctx.random();
         BlockPos o = ctx.origin();
+        if (!FeatureUtil.vanilla(level.getBiome(o))) return false;
         int minX = (o.getX() >> 4) << 4;
         int minZ = (o.getZ() >> 4) << 4;
         Box box = new Box(minX - 13, minX + 28, minZ - 13, minZ + 28);
