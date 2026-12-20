@@ -1,6 +1,11 @@
 package com.wildwood;
 
 import com.wildwood.bird.NestBlock;
+import com.wildwood.block.AcornLitterBlock;
+import com.wildwood.critter.MoleHillBlock;
+import com.wildwood.critter.TreeHollowBlock;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.level.block.Blocks;
 import com.wildwood.block.BranchBlock;
 import com.wildwood.block.LeafLitterBlock;
 import com.wildwood.block.WildPlantBlock;
@@ -41,6 +46,34 @@ public final class ModBlocks {
             BRANCHES.put(wood, b);
         }
     }
+
+    /** One squirrel tree hollow per wood type (names must match tools/gen_assets.py HOLLOW_WOODS). */
+    public static final Map<String, RegistryObject<Block>> HOLLOWS = new LinkedHashMap<>();
+
+    static {
+        String[] woods = {"oak", "birch", "spruce", "dark_oak", "jungle"};
+        java.util.List<Supplier<Block>> logs = java.util.List.of(() -> Blocks.OAK_LOG, () -> Blocks.BIRCH_LOG,
+                () -> Blocks.SPRUCE_LOG, () -> Blocks.DARK_OAK_LOG, () -> Blocks.JUNGLE_LOG);
+        for (int i = 0; i < woods.length; i++) {
+            String name = "tree_hollow_" + woods[i];
+            Supplier<Block> log = logs.get(i);
+            RegistryObject<Block> b = BLOCKS.register(name, () -> new TreeHollowBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD), log));
+            ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
+            HOLLOWS.put(woods[i], b);
+        }
+    }
+
+    public static final RegistryObject<Block> MOLE_HILL = BLOCKS.register("mole_hill", () -> new MoleHillBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.5F).sound(SoundType.GRAVEL).noOcclusion()));
+    public static final RegistryObject<Item> MOLE_HILL_ITEM = ITEMS.register("mole_hill",
+            () -> new BlockItem(MOLE_HILL.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> ACORN = ITEMS.register("acorn", () -> new Item(new Item.Properties()
+            .food(new FoodProperties.Builder().nutrition(2).saturationMod(0.2F).fast().build())));
+    public static final RegistryObject<Block> ACORNS = reg("acorns", () -> new AcornLitterBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BROWN).noCollission().noOcclusion().instabreak()
+            .sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY)));
 
     public static final RegistryObject<Block> NEST = BLOCKS.register("twig_nest", () -> new NestBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.4F).sound(SoundType.GRASS).noOcclusion()));

@@ -186,7 +186,7 @@ final class TreeShape {
                 for (int z = z0; z <= z1; z++) {
                     double dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry, dz = (z + 0.5 - cz) / rz;
                     double d = dx * dx + dy * dy + dz * dz;
-                    if (d < 1.0 && rnd() < Math.max(0.0, 0.92 - 0.82 * d)) {
+                    if (d < 1.0 && rnd() < Math.max(0.0, 0.97 - 0.70 * d)) {
                         addLeaf(x, y, z);
                     }
                 }
@@ -254,7 +254,7 @@ final class TreeShape {
         int H = height;
         trunk(H);
         stubs(sp.branchStart);
-        double tipR = clamp(H * 0.2 * sp.crown, 2.8, 5.8);
+        double tipR = clamp(H * 0.16 * sp.crown, 2.4, 4.6);
         double bStart = H * sp.branchStart;
         int nb = clampI(2 + H / 4 + rndInt(0, 2), 3, 9);
         double a0 = rnd() * Math.PI * 2;
@@ -262,7 +262,7 @@ final class TreeShape {
             double f = (i + 0.5) / nb;
             double y0 = bStart + (H - 1 - bStart) * Math.pow(f, 0.9) * 0.88;
             double ang = a0 + i * 2.39996 + rnd(-0.25, 0.25);
-            double len = clamp((0.22 + 0.22 * rnd()) * H * sp.crown * (1.0 - 0.35 * f), 3.0, sp.maxReach - tipR * 0.4);
+            double len = clamp((0.16 + 0.16 * rnd()) * H * sp.crown * (1.0 - 0.3 * f), 2.5, sp.maxReach - tipR * 0.4);
             double rise = 0.45 + 0.45 * rnd() + 0.2 * f;
             double[] tip = branch(tcx(y0), y0, tcz(y0), ang, len, rise, 0.025 + 0.035 * rnd());
             double r = tipR * rnd(0.8, 1.2) * (1.0 - 0.2 * f);
@@ -347,7 +347,7 @@ final class TreeShape {
             double f = (i + 0.5) / nb;
             double y = H * (0.58 + 0.34 * f);
             double ang = a0 + i * 2.39996 + rnd(-0.3, 0.3);
-            double len = clamp((4.6 - 2.6 * f) * rnd(0.8, 1.15), 2.0, 6.0);
+            double len = clamp((3.8 - 2.2 * f) * rnd(0.8, 1.15), 1.8, 5.0);
             double[] tip = branch(tcx(y), y, tcz(y), ang, len, 0.2, 0.0);
             blob(tip[0], tip[1] + 0.3, tip[2], 2.8 - f * 0.6, 1.4, 2.8 - f * 0.6);
             blob(tcx(y) + Math.cos(ang) * len * 0.5, y + 0.3, tcz(y) + Math.sin(ang) * len * 0.5, 2.0, 1.2, 2.0);
@@ -366,14 +366,14 @@ final class TreeShape {
             double f = (i + 0.5) / nb;
             double y0 = bStart + (H - 1 - bStart) * f * 0.9;
             double ang = a0 + i * 2.39996 + rnd(-0.2, 0.2);
-            double len = rnd(3.5, 6.5);
+            double len = rnd(2.8, 4.8);
             double[] tip = branch(tcx(y0), y0, tcz(y0), ang, len, 0.3 + 0.3 * rnd(), 0.01, len * 0.6);
-            double rx = rnd(4.0, 5.0);
-            blob(tip[0], tip[1] + 0.5, tip[2], rx, rnd(2.0, 2.8), rx);
-            blob(tcx(y0) + Math.cos(ang) * len * 0.5, y0 + 1.0, tcz(y0) + Math.sin(ang) * len * 0.5, 3.0, 1.8, 3.0);
+            double rx = rnd(3.0, 4.0);
+            blob(tip[0], tip[1] + 0.5, tip[2], rx, rnd(1.8, 2.4), rx);
+            blob(tcx(y0) + Math.cos(ang) * len * 0.5, y0 + 1.0, tcz(y0) + Math.sin(ang) * len * 0.5, 2.4, 1.5, 2.4);
         }
-        blob(tcx(H), H + 0.5, tcz(H), 6.0, 3.0, 6.0);
-        blob(tcx(H - 2), H - 2, tcz(H - 2), 7.0, 2.0, 7.0);
+        blob(tcx(H), H + 0.5, tcz(H), 4.8, 2.6, 4.8);
+        blob(tcx(H - 2), H - 2, tcz(H - 2), 5.4, 1.8, 5.4);
     }
 
     private void crownJungle() {
@@ -386,12 +386,12 @@ final class TreeShape {
         for (int i = 0; i < nb; i++) {
             double y0 = H * rnd(0.6, 0.86);
             double ang = a0 + i * (Math.PI * 2 / nb) + rnd(-0.3, 0.3);
-            double len = rnd(3.0, 5.0) * sc;
+            double len = rnd(2.4, 3.8) * sc;
             double[] tip = branch(tcx(y0), y0, tcz(y0), ang, len, 0.35, 0.0);
-            blob(tip[0], tip[1] + 0.4, tip[2], 3.2 * sc, 1.8, 3.2 * sc);
+            blob(tip[0], tip[1] + 0.4, tip[2], 2.6 * sc, 1.6, 2.6 * sc);
         }
-        blob(tcx(H * 0.84), H * 0.84, tcz(H * 0.84), 5.4 * sc, 2.0, 5.4 * sc);
-        blob(tcx(H), H + 0.8, tcz(H), 4.4 * sc, 2.2, 4.4 * sc);
+        blob(tcx(H * 0.84), H * 0.84, tcz(H * 0.84), 4.2 * sc, 1.8, 4.2 * sc);
+        blob(tcx(H), H + 0.8, tcz(H), 3.6 * sc, 2.0, 3.6 * sc);
     }
 
     private void crownAcacia() {

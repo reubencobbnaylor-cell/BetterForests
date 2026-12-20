@@ -1,6 +1,7 @@
 package com.wildwood;
 
 import com.wildwood.bird.ModBirds;
+import com.wildwood.critter.ModCritters;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -19,7 +20,11 @@ public final class ModTabs {
                 ModBlocks.ALL.values().forEach(b -> output.accept(b.get()));
                 ModBlocks.BRANCHES.values().forEach(b -> output.accept(b.get()));
                 output.accept(ModBlocks.NEST.get());
+                ModBlocks.HOLLOWS.values().forEach(b -> output.accept(b.get()));
+                output.accept(ModBlocks.MOLE_HILL.get());
+                output.accept(ModBlocks.ACORN.get());
                 ModBirds.EGGS.getEntries().forEach(i -> output.accept(i.get()));
+                ModCritters.EGGS.getEntries().forEach(i -> output.accept(i.get()));
             })
             .build());
 

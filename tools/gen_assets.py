@@ -24,6 +24,7 @@ LITTER = {
     "litter_autumn": "Autumn Leaf Litter",
     "twigs": "Twigs",
     "pinecones": "Pine Cones",
+    "acorns": "Acorns",
 }
 PLANTS = {
     "clover": "Clover",
@@ -628,6 +629,253 @@ def gen_branch_assets(out, a, lang):
          {"replace": False, "values": values + [MODID + ":twig_nest"]})
 
 
+
+# ------------------------------------------------------------------ critters (squirrel, mole), hollows, mole hills
+
+HOLLOW_WOODS = ["oak", "birch", "spruce", "dark_oak", "jungle"]
+
+# part: (name, w, h, d, base colour, belly colour)
+CRITTERS = {
+    "squirrel": [
+        ("body", 4, 4, 8, (150, 92, 52), (232, 216, 192)),
+        ("head", 4, 4, 4, (158, 98, 58), (232, 216, 192)),
+        ("snout", 2, 2, 2, (232, 216, 192), (232, 216, 192)),
+        ("ear", 1, 2, 1, (140, 84, 46), (120, 70, 40)),
+        ("tail1", 3, 3, 4, (164, 104, 62), (190, 140, 90)),
+        ("tail2", 3, 6, 3, (172, 112, 68), (196, 148, 98)),
+        ("tail3", 3, 2, 3, (214, 176, 126), (230, 200, 156)),
+        ("legf", 1, 3, 1, (140, 86, 48), (140, 86, 48)),
+        ("legb", 2, 3, 2, (150, 92, 52), (150, 92, 52)),
+        ("nut", 1, 1, 2, (124, 88, 44), (96, 66, 32)),
+    ],
+    "mole": [
+        ("body", 5, 4, 8, (62, 62, 72), (96, 96, 108)),
+        ("head", 3, 3, 4, (66, 66, 76), (96, 96, 108)),
+        ("snout", 2, 2, 3, (226, 152, 158), (226, 152, 158)),
+        ("paw", 3, 1, 3, (226, 160, 164), (214, 140, 148)),
+        ("legb", 1, 2, 1, (60, 60, 70), (60, 60, 70)),
+        ("tail", 1, 1, 2, (84, 80, 88), (84, 80, 88)),
+        ("eye", 1, 1, 1, (14, 14, 18), (14, 14, 18)),
+    ],
+}
+
+
+def critter_layout(parts):
+    items = sorted(parts, key=lambda p: -(p[3] + p[2]))
+    pos, x, y, rowh = {}, 0, 0, 0
+    for name, w, h, d, c1, c2 in items:
+        pw, ph = 2 * (d + w), d + h
+        if x + pw > 64:
+            y += rowh
+            x, rowh = 0, 0
+        pos[name] = (x, y)
+        x += pw
+        rowh = max(rowh, ph)
+    assert y + rowh <= 32, "critter texture overflow"
+    return pos
+
+
+def critter_tex(name):
+    rnd = random.Random(sum(map(ord, name)) * 17)
+    parts = CRITTERS[name]
+    pos = critter_layout(parts)
+    img = [[(0, 0, 0, 0) for _ in range(64)] for _ in range(32)]
+
+    def jit(col, amt=8):
+        k = rnd.randint(-amt, amt)
+        return (max(0, min(255, col[0] + k)), max(0, min(255, col[1] + k)), max(0, min(255, col[2] + k)))
+
+    def mix(a, b, t):
+        return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3))
+
+    def fill(rect, fn):
+        x0, y0, w, h = rect
+        for yy in range(h):
+            for xx in range(w):
+                px, py = x0 + xx, y0 + yy
+                if 0 <= px < 64 and 0 <= py < 32:
+                    col = fn(xx, yy, w, h)
+                    img[py][px] = (col[0], col[1], col[2], 255)
+
+    for pname, w, h, d, base, belly in parts:
+        u, v = pos[pname]
+        f = {"top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d), "west": (u, v + d, d, h),
+             "north": (u + d, v + d, w, h), "east": (u + d + w, v + d, d, h), "south": (u + 2 * d + w, v + d, w, h)}
+        fill(f["top"], lambda x, y, ww, hh: jit(base))
+        fill(f["bottom"], lambda x, y, ww, hh: jit(belly))
+        side = lambda x, y, ww, hh: jit(mix(base, belly, max(0.0, min(1.0, (y / max(1, hh - 1) - 0.4) * 2.0))))
+        fill(f["west"], side)
+        fill(f["east"], side)
+        fill(f["north"], lambda x, y, ww, hh: jit(base if pname != "snout" else belly))
+        fill(f["south"], lambda x, y, ww, hh: jit(base))
+        if name == "squirrel" and pname == "snout":
+            fill(f["north"], lambda x, y, ww, hh: (40, 28, 26) if (x, y) in ((0, 0), (1, 0)) else jit(belly))
+        if name == "squirrel" and pname in ("tail2", "tail1"):
+            fill(f["top"], lambda x, y, ww, hh: jit(mix(base, (120, 70, 40), 0.3 if (x + y) % 2 == 0 else 0.0)))
+    return img
+
+
+def acorns_tex(seed):
+    rnd = random.Random(seed)
+    img = blank()
+    for _ in range(7):
+        x, y = rnd.randrange(1, 13), rnd.randrange(1, 13)
+        for dx, dy in [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1)]:      # cap
+            put(img, x + dx, y + dy, rnd.choice([(92, 68, 38), (78, 56, 30)]))
+        for dx, dy in [(0, 2), (1, 2), (2, 2), (1, 3)]:                      # nut
+            put(img, x + dx, y + dy, rnd.choice([(176, 122, 62), (196, 140, 76)]))
+    for _ in range(10):
+        put(img, rnd.randrange(16), rnd.randrange(16), rnd.choice([(70, 90, 40), (100, 76, 44)]))
+    return img
+
+
+def acorn_item_tex():
+    img = blank()
+    for dx, dy in [(5, 4), (6, 4), (7, 4), (8, 4), (9, 4), (5, 5), (6, 5), (7, 5), (8, 5), (9, 5), (6, 3), (7, 3), (8, 3)]:
+        put(img, dx, dy, (96, 70, 40) if (dx + dy) % 2 == 0 else (80, 58, 32))
+    for dx, dy in [(5, 6), (6, 6), (7, 6), (8, 6), (9, 6), (5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (6, 8), (7, 8), (8, 8),
+                   (6, 9), (7, 9), (8, 9), (7, 10)]:
+        put(img, dx, dy, (190, 134, 70) if dy % 2 == 0 else (172, 118, 58))
+    put(img, 7, 2, (80, 58, 32))
+    return img
+
+
+def hole_tex(nuts):
+    """Overlay drawn on the log face: a dark entrance hole, with a heap of nuts at the bottom."""
+    img = blank()
+    cx, cy = 7.5, 8.0
+    for y in range(16):
+        for x in range(16):
+            dx, dy = (x - cx) / 4.2, (y - cy) / 5.0
+            d = dx * dx + dy * dy
+            if d <= 1.0:
+                put(img, x, y, (18, 12, 8) if d < 0.62 else (52, 36, 22))
+            elif d <= 1.35:
+                put(img, x, y, (70, 50, 30))
+    if nuts:
+        heights = {1: 1, 2: 2, 3: 3}[nuts]
+        for k in range(heights):
+            for x in range(5, 11):
+                if k * 1.0 + abs(x - 7.5) * 0.4 < heights + 0.3:
+                    put(img, x, 12 - k, (188, 132, 68) if (x + k) % 2 == 0 else (150, 100, 50))
+    return img
+
+
+def mole_hole_tex():
+    img = blank()
+    rnd = random.Random(21)
+    for y in range(16):
+        for x in range(16):
+            put(img, x, y, rnd.choice([(88, 62, 40), (96, 70, 46), (80, 56, 36)]))
+    for y in range(4, 12):
+        for x in range(4, 12):
+            if (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 9.5:
+                put(img, x, y, (24, 16, 10))
+    return img
+
+
+def mole_food_tex():
+    img = blank()
+    rnd = random.Random(22)
+    for y in range(16):
+        for x in range(16):
+            put(img, x, y, rnd.choice([(190, 40, 52), (170, 30, 44), (210, 70, 60), (150, 100, 60)]))
+    return img
+
+
+def gen_critter_assets(out, a, lang):
+    os.makedirs(os.path.join(a, "textures", "entity"), exist_ok=True)
+    os.makedirs(os.path.join(a, "textures", "block"), exist_ok=True)
+    os.makedirs(os.path.join(a, "textures", "item"), exist_ok=True)
+    for name in CRITTERS:
+        write_png(os.path.join(a, "textures", "entity", name + ".png"), pad_png(critter_tex(name)))
+        dump(os.path.join(a, "models", "item", name + "_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+    lang["entity." + MODID + ".squirrel"] = "Squirrel"
+    lang["entity." + MODID + ".mole"] = "Mole"
+    lang["item." + MODID + ".squirrel_spawn_egg"] = "Squirrel Spawn Egg"
+    lang["item." + MODID + ".mole_spawn_egg"] = "Mole Spawn Egg"
+    for biome_list, name, weight, cnt in (
+            (["forest", "flower_forest", "birch_forest", "old_growth_birch_forest", "dark_forest", "taiga",
+              "old_growth_pine_taiga", "old_growth_spruce_taiga", "windswept_forest", "cherry_grove"], "squirrel", 8, (1, 3)),
+            (["plains", "sunflower_plains", "forest", "flower_forest", "birch_forest", "meadow", "taiga"], "mole", 6, (1, 2))):
+        dump(os.path.join(out, "data", MODID, "forge", "biome_modifier", "spawn_" + name + ".json"), {
+            "type": "forge:add_spawns", "biomes": ["minecraft:" + b for b in biome_list],
+            "spawners": {"type": MODID + ":" + name, "weight": weight, "minCount": cnt[0], "maxCount": cnt[1]}})
+
+    # tree hollows: a log with an entrance hole on one face (nuts show up as the squirrels fill it)
+    for n in range(4):
+        write_png(os.path.join(a, "textures", "block", "tree_hole_%d.png" % n), hole_tex(n))
+    for w in HOLLOW_WOODS:
+        bn = "tree_hollow_" + w
+        for n in range(4):
+            dump(os.path.join(a, "models", "block", "%s_%d.json" % (bn, n)), {
+                "render_type": "minecraft:cutout",
+                "textures": {"side": "minecraft:block/%s_log" % w, "end": "minecraft:block/%s_log_top" % w,
+                             "hole": MODID + ":block/tree_hole_%d" % n, "particle": "minecraft:block/%s_log" % w},
+                "elements": [
+                    {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
+                        "north": {"texture": "#side", "cullface": "north"}, "south": {"texture": "#side", "cullface": "south"},
+                        "east": {"texture": "#side", "cullface": "east"}, "west": {"texture": "#side", "cullface": "west"},
+                        "up": {"texture": "#end", "cullface": "up"}, "down": {"texture": "#end", "cullface": "down"}}},
+                    {"from": [0, 0, -0.02], "to": [16, 16, 0], "faces": {"north": {"texture": "#hole"}}}]})
+        variants = {}
+        for n in range(4):
+            for facing, rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+                v = {"model": MODID + ":block/%s_%d" % (bn, n)}
+                if rot:
+                    v["y"] = rot
+                variants["facing=%s,nuts=%d" % (facing, n)] = v
+        dump(os.path.join(a, "blockstates", bn + ".json"), {"variants": variants})
+        dump(os.path.join(a, "models", "item", bn + ".json"), {"parent": MODID + ":block/%s_0" % bn})
+        lang["block." + MODID + "." + bn] = w.replace("_", " ").title() + " Tree Hollow"
+
+    # mole hills (the entrance to a mole's burrow; berries and roots pile up as it stores food)
+    write_png(os.path.join(a, "textures", "block", "mole_hole.png"), mole_hole_tex())
+    write_png(os.path.join(a, "textures", "block", "mole_food.png"), mole_food_tex())
+    for n in range(4):
+        tex = {"dirt": "minecraft:block/coarse_dirt", "hole": MODID + ":block/mole_hole", "food": MODID + ":block/mole_food",
+               "particle": "minecraft:block/coarse_dirt"}
+
+        def box(frm, to, t, faces=("north", "south", "east", "west", "up", "down")):
+            return {"from": frm, "to": to, "faces": {f: {"texture": "#" + t} for f in faces}}
+        els = [box([2, 0, 2], [14, 3, 14], "dirt"), box([4, 3, 4], [12, 5, 12], "dirt"),
+               {"from": [6, 5, 6], "to": [10, 6, 10], "faces": {f: {"texture": "#dirt"} for f in ("north", "south", "east", "west", "down")}
+                | {"up": {"texture": "#hole"}}}]
+        spots = [([2, 3, 6], [4, 4, 8]), ([12, 3, 8], [14, 4, 10]), ([6, 3, 2], [8, 4, 4])]
+        for i in range(n):
+            els.append(box(spots[i][0], spots[i][1], "food"))
+        dump(os.path.join(a, "models", "block", "mole_hill_%d.json" % n), {"textures": tex, "elements": els})
+    dump(os.path.join(a, "blockstates", "mole_hill.json"), {"variants": {
+        "food=%d" % n: {"model": MODID + ":block/mole_hill_%d" % n} for n in range(4)}})
+    dump(os.path.join(a, "models", "item", "mole_hill.json"), {"parent": MODID + ":block/mole_hill_0"})
+    lang["block." + MODID + ".mole_hill"] = "Mole Hill"
+
+    # acorn item
+    write_png(os.path.join(a, "textures", "item", "acorn.png"), acorn_item_tex())
+    dump(os.path.join(a, "models", "item", "acorn.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": MODID + ":item/acorn"}})
+    lang["item." + MODID + ".acorn"] = "Acorn"
+
+    # hollows count as logs (leaves stay alive); axes for hollows, shovels for mole hills
+    hollows = [MODID + ":tree_hollow_" + w for w in HOLLOW_WOODS]
+    return hollows
+
+
+def pad_png(img):
+    return img
+
+
+def critter_java():
+    """Java source for CritterLayout (copied into the project; regenerate with: python3 tools/gen_assets.py --java)."""
+    lines = ["package com.wildwood.client;", "", "/** Generated from tools/gen_assets.py CRITTERS: {u, v, w, h, d} per part, in table order. */",
+             "final class CritterLayout {"]
+    for name, parts in CRITTERS.items():
+        pos = critter_layout(parts)
+        rows = ["{%d, %d, %d, %d, %d}" % (pos[p[0]][0], pos[p[0]][1], p[1], p[2], p[3]) for p in parts]
+        lines.append("    static final int[][] %s = {%s};" % (name.upper(), ", ".join(rows)))
+    lines += ["", "    private CritterLayout() {}", "}", ""]
+    return "\n".join(lines)
+
+
 # ------------------------------------------------------------------ json
 
 def dump(path, obj):
@@ -637,15 +885,20 @@ def dump(path, obj):
 
 
 def main():
+    if sys.argv[1] == "--java":
+        sys.stdout.write(critter_java())
+        return
     out = sys.argv[1]
     a = os.path.join(out, "assets", MODID)
-    lang = {"itemGroup." + MODID: "Wildwood"}
+    lang = {"itemGroup." + MODID: "Wildwood", "generator." + MODID + ".wildwood": "Wildwood"}
 
     for i, (name, title) in enumerate(LITTER.items()):
         if name == "twigs":
             img = twigs_tex(11)
         elif name == "pinecones":
             img = pinecones_tex(12)
+        elif name == "acorns":
+            img = acorns_tex(13)
         else:
             img = litter_tex(name, 100 + i)
         os.makedirs(os.path.join(a, "textures", "block"), exist_ok=True)
@@ -682,6 +935,11 @@ def main():
     gen_bird_assets(out, a, lang)
     gen_nest_assets(a, lang)
     gen_branch_assets(out, a, lang)
+    hollows = gen_critter_assets(out, a, lang)
+    for tag, extra_vals in (("logs", hollows), ("mineable/axe", hollows), ("mineable/shovel", [MODID + ":mole_hill"])):
+        path = os.path.join(out, "data", "minecraft", "tags", "blocks", *tag.split("/")) + ".json"
+        existing = json.load(open(path))["values"] if os.path.exists(path) else []
+        dump(path, {"replace": False, "values": existing + extra_vals})
     dump(os.path.join(a, "lang", "en_us.json"), lang)
     print("generated %d blocks into %s" % (len(LITTER) + len(PLANTS), out))
 

@@ -41,8 +41,8 @@ final class TreeGen {
             }
         }
         // --- no other trunk right next to us
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
                 for (int y = 1; y <= 3; y++) {
                     if (level.getBlockState(m.set(origin.getX() + dx, origin.getY() + y, origin.getZ() + dz)).is(BlockTags.LOGS)) return false;
                 }
@@ -100,6 +100,42 @@ final class TreeGen {
         }
         if (placedLogs.isEmpty()) return true;
 
+        // --- a squirrel's tree hollow in the trunk of bigger broadleaf and conifer trees
+        if (height >= 11 && rand.nextFloat() < 0.2F) {
+            Block hollow = FeatureUtil.block("wildwood:tree_hollow_" + wood);
+            if (hollow != Blocks.AIR) {
+                java.util.List<BlockPos> spots = new java.util.ArrayList<>();
+                java.util.List<Direction> faces = new java.util.ArrayList<>();
+                for (Map.Entry<Long, Integer> e : shape.logs.entrySet()) {
+                    long k = e.getKey();
+                    int uy = TreeShape.uy(k);
+                    if (e.getValue() != TreeShape.AX_Y || uy < 2 || uy > 5 || !placedLogs.contains(k)) continue;
+                    BlockPos p = origin.offset(TreeShape.ux(k), uy, TreeShape.uz(k));
+                    for (Direction d : Direction.Plane.HORIZONTAL) {
+                        BlockState n = level.getBlockState(p.relative(d));
+                        if (n.isAir() || n.is(BlockTags.REPLACEABLE_BY_TREES)) {
+                            spots.add(p);
+                            faces.add(d);
+                        }
+                    }
+                }
+                if (!spots.isEmpty()) {
+                    int pick = rand.nextInt(spots.size());
+                    BlockPos hp = spots.get(pick);
+                    level.setBlock(hp, hollow.defaultBlockState()
+                            .setValue(com.wildwood.critter.TreeHollowBlock.FACING, faces.get(pick)), 2);
+                    net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+                    tag.putString("id", "wildwood:tree_hollow");
+                    tag.putInt("x", hp.getX());
+                    tag.putInt("y", hp.getY());
+                    tag.putInt("z", hp.getZ());
+                    tag.putInt("Residents", 1 + rand.nextInt(2));
+                    tag.putInt("Nuts", rand.nextInt(4));
+                    level.getChunk(hp).setBlockEntityNbt(tag);
+                }
+            }
+        }
+
         // --- leaves (with vanilla-style distances so nothing decays and nothing floats)
         Set<Long> placedLeaves = new HashSet<>();
         int leafReach = 3;
@@ -147,7 +183,7 @@ final class TreeGen {
         Block litter = FeatureUtil.block(sp.litter);
         Block twigs = FeatureUtil.block("wildwood:twigs");
         Block cones = FeatureUtil.block("wildwood:pinecones");
-        for (int i = 0; i < sp.litterN; i++) {
+        for (int i = 0; i < sp.litterN / 2; i++) {
             double a = rand.nextDouble() * Math.PI * 2;
             double d = Math.sqrt(rand.nextDouble()) * lr;
             int x = origin.getX() + (int) Math.floor(Math.cos(a) * d);

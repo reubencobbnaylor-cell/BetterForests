@@ -22,19 +22,15 @@ public class WildTreeFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos origin = ctx.origin();
         Profiles.P profile = BiomeProfiles.of(level.getBiome(origin));
         if (profile == null || profile.trees.isEmpty()) return false;
-        if (rand.nextDouble() >= profile.density) return false;
+        int sea = level.getSeaLevel();
+        if (rand.nextDouble() >= profile.density * Profiles.altitudeDensity(origin.getY(), sea)) return false;
         if (origin.getY() <= level.getMinBuildHeight() + 8 || origin.getY() > level.getMaxBuildHeight() - 70) return false;
         if (!level.getBlockState(origin.below()).is(BlockTags.DIRT)) return false;
         if (!FeatureUtil.airLike(level.getBlockState(origin))) return false;
 
-        int total = 0;
-        for (Profiles.Tree t : profile.trees) total += t.weight();
-        int v = rand.nextInt(total);
-        String name = profile.trees.get(0).species();
-        for (Profiles.Tree t : profile.trees) {
-            v -= t.weight();
-            if (v < 0) { name = t.species(); break; }
-        }
+        // species depend on altitude: conifers take over up the mountains, nothing grows above the tree line
+        String name = Profiles.pickTree(profile, origin.getY(), sea, rand::nextDouble);
+        if (name == null) return false;
         SpeciesDef sp = SpeciesDef.ALL.get(name);
         if (sp == null) return false;
         return TreeGen.generate(level, rand, origin, sp);

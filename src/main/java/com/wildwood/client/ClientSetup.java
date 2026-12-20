@@ -15,7 +15,9 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> ModBlocks.ALL.values()
-                .forEach(b -> ItemBlockRenderTypes.setRenderLayer(b.get(), RenderType.cutout())));
+        event.enqueueWork(() -> {
+            ModBlocks.ALL.values().forEach(b -> ItemBlockRenderTypes.setRenderLayer(b.get(), RenderType.cutout()));
+            ModBlocks.HOLLOWS.values().forEach(b -> ItemBlockRenderTypes.setRenderLayer(b.get(), RenderType.cutout()));
+        });
     }
 }

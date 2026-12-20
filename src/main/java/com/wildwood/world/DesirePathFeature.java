@@ -41,7 +41,7 @@ public class DesirePathFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = ctx.level();
         RandomSource rand = ctx.random();
         BlockPos o = ctx.origin();
-        if (!FeatureUtil.vanilla(level.getBiome(o))) return false;
+        if (!FeatureUtil.active(level.getBiome(o))) return false;
         int minX = (o.getX() >> 4) << 4;
         int minZ = (o.getZ() >> 4) << 4;
         int x0 = minX + 4 + rand.nextInt(8);

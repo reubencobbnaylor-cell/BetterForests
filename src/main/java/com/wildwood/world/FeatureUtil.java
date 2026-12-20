@@ -3,7 +3,10 @@ package com.wildwood.world;
 import com.wildwood.block.LeafLitterBlock;
 import com.wildwood.block.WildPlantBlock;
 import net.minecraft.core.BlockPos;
+import com.wildwood.WildwoodConfig;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
@@ -17,14 +20,40 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-final class FeatureUtil {
+public final class FeatureUtil {
     private static final Map<String, Block> BLOCKS = new ConcurrentHashMap<>();
 
     private FeatureUtil() {}
 
     /** Wildwood only changes vanilla biomes; biomes added by other mods are left untouched. */
-    static boolean vanilla(Holder<Biome> biome) {
+    public static boolean vanilla(Holder<Biome> biome) {
         return biome.unwrapKey().map(k -> "minecraft".equals(k.location().getNamespace())).orElse(false);
+    }
+
+    public static final TagKey<Biome> EXCLUDED = TagKey.create(Registries.BIOME, new ResourceLocation("wildwood", "excluded"));
+
+    /** True if the biome is on the #wildwood:excluded tag or in the excludedBiomes config. */
+    public static boolean excluded(Holder<Biome> biome) {
+        if (biome.is(EXCLUDED)) return true;
+        try {
+            java.util.List<? extends String> list = WildwoodConfig.EXCLUDED_BIOMES.get();
+            if (list.isEmpty()) return false;
+            return biome.unwrapKey().map(k -> {
+                String id = k.location().toString();
+                String ns = k.location().getNamespace();
+                for (String e : list) {
+                    if (e.equals(id) || e.equals(ns)) return true;
+                }
+                return false;
+            }).orElse(false);
+        } catch (IllegalStateException notLoadedYet) {
+            return false;
+        }
+    }
+
+    /** Wildwood may touch this biome: it is a vanilla biome and not excluded. */
+    public static boolean active(Holder<Biome> biome) {
+        return vanilla(biome) && !excluded(biome);
     }
 
     static Block block(String id) {
